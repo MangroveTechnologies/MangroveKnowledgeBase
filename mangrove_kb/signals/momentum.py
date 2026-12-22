@@ -207,6 +207,9 @@ def roc_momentum_shift(df: pd.DataFrame, window: int = 12, direction: str = "bul
 # Awesome Oscillator Signals
 # =============================================================================
 
+# Limit all three AO rules to the exact history used by their decision.
+# A longer rolling sum can round a tie across zero when another rule
+# adds warm-up bars. Only the crossing needs the preceding value too.
 @RuleRegistry.register("ao_bullish")
 def ao_bullish(df: pd.DataFrame, window_fast: int = 5, window_slow: int = 34, threshold: float = 0.0) -> bool:
     """Signal: ao_bullish
@@ -248,9 +251,11 @@ def ao_bullish(df: pd.DataFrame, window_fast: int = 5, window_slow: int = 34, th
     Returns:
         bool: True if AO > threshold, False otherwise.
     """
-    if len(df) < window_slow:
+    bars = max(window_fast, window_slow)
+    if len(df) < bars:
         return False
 
+    df = df.iloc[-bars:]
     result = AwesomeOscillator.compute(
         data={'high': df["high"], 'low': df["low"]},
         params={'window1': window_fast, 'window2': window_slow}
@@ -304,9 +309,11 @@ def ao_bearish(df: pd.DataFrame, window_fast: int = 5, window_slow: int = 34, th
     Returns:
         bool: True if AO < threshold, False otherwise.
     """
-    if len(df) < window_slow:
+    bars = max(window_fast, window_slow)
+    if len(df) < bars:
         return False
 
+    df = df.iloc[-bars:]
     result = AwesomeOscillator.compute(
         data={'high': df["high"], 'low': df["low"]},
         params={'window1': window_fast, 'window2': window_slow}
@@ -360,9 +367,11 @@ def ao_zero_cross(df: pd.DataFrame, window_fast: int = 5, window_slow: int = 34,
     Returns:
         bool: True if zero cross detected, False otherwise.
     """
-    if len(df) < window_slow + 1:
+    bars = max(window_fast, window_slow) + 1
+    if len(df) < bars:
         return False
 
+    df = df.iloc[-bars:]
     result = AwesomeOscillator.compute(
         data={'high': df["high"], 'low': df["low"]},
         params={'window1': window_fast, 'window2': window_slow}
