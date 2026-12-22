@@ -52,7 +52,8 @@ dependencies = [
 # Without this extra, `ask()` still answers, seeded by the LSA index alone. Worse, never broken.
 semantic = [
     "onnxruntime>=1.17",
-    "tokenizers>=0.19",
+    # The bundled encoder calls Tokenizer.enable_padding, removed in 1.0.
+    "tokenizers>=0.19,<1",
 ]
 
 # The torch encoder this library used before the ONNX export above, kept as a fallback rather than
